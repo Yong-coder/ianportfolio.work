@@ -9,17 +9,16 @@ import Experience from "./components/Experience";
 import Education from "./components/Education";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import Certifications from "./pages/Certifications";
 
 const Home = () => (
-    <main className="bg-paper text-ink min-h-screen" data-testid="home-page">
-        <Navigation />
+    <main className="bg-navy text-slate-100 min-h-screen" data-testid="home-page">
         <Hero />
         <About />
         <Skills />
         <Experience />
         <Education />
         <Contact />
-        <Footer />
     </main>
 );
 
@@ -27,24 +26,24 @@ function App() {
     return (
         <div className="App">
             <Toaster
-                position="bottom-right"
+                position="top-right"
+                theme="dark"
                 toastOptions={{
                     style: {
-                        background: "#111111",
-                        color: "#F4F4F0",
-                        border: "1px solid #002FA7",
-                        borderRadius: 0,
-                        fontFamily: "JetBrains Mono, monospace",
-                        fontSize: "12px",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.1em",
+                        background: "#0F1A33",
+                        color: "#E2E8F0",
+                        border: "1px solid #1E3358",
+                        fontFamily: "Inter, sans-serif",
                     },
                 }}
             />
             <BrowserRouter>
+                <Navigation />
                 <Routes>
                     <Route path="/" element={<Home />} />
+                    <Route path="/certifications" element={<Certifications />} />
                 </Routes>
+                <Footer />
             </BrowserRouter>
         </div>
     );

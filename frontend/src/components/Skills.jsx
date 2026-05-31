@@ -1,84 +1,81 @@
+import { Server, Laptop, Cloud, Headphones } from "lucide-react";
 import { skillCategories, otherTech } from "../data/portfolio";
 import SectionHeader from "./SectionHeader";
 import { useReveal } from "../hooks/useReveal";
+
+const ICONS = {
+    Infrastructure: Server,
+    Endpoint: Laptop,
+    Cloud: Cloud,
+    ITSM: Headphones,
+};
 
 export const Skills = () => {
     const ref = useReveal();
     return (
         <section
             id="skills"
-            className="border-b border-ink"
+            className="relative py-24 md:py-32 bg-navy-light"
             data-testid="skills-section"
         >
-            <SectionHeader
-                index="02"
-                kicker="STACK"
-                title={
-                    <>
-                        Skills &<br />
-                        Tech.
-                    </>
-                }
-                lead="A working toolkit refined over seven years on the floor — from blade servers to broken projectors."
-            />
+            <div className="max-w-7xl mx-auto px-6 md:px-10">
+                <SectionHeader
+                    kicker="Technical Expertise"
+                    title="Skills & Technologies"
+                />
 
-            <div ref={ref} className="reveal-up grid grid-cols-12">
-                {skillCategories.map((cat, i) => (
-                    <div
-                        key={cat.code}
-                        className={`col-span-12 md:col-span-6 lg:col-span-3 p-5 md:p-8 border-ink ${
-                            i < skillCategories.length - 1
-                                ? "border-b lg:border-b-0 lg:border-r"
-                                : ""
-                        } ${i === 1 ? "md:border-l-0 lg:border-l" : ""}`}
-                        data-testid={`skill-category-${cat.title.toLowerCase()}`}
-                    >
-                        <div className="flex items-baseline justify-between mb-6">
-                            <span className="font-mono text-[10px] uppercase tracking-widest text-klein">
-                                /{cat.code}
-                            </span>
-                            <span className="font-mono text-[10px] uppercase tracking-widest text-ink/40">
-                                {String(cat.items.length).padStart(2, "0")} items
-                            </span>
-                        </div>
-                        <h3 className="font-display font-black uppercase tracking-tighter text-3xl md:text-4xl mb-6">
-                            {cat.title}
-                        </h3>
-                        <ul className="space-y-3">
-                            {cat.items.map((it) => (
-                                <li
-                                    key={it}
-                                    className="font-mono text-[13px] uppercase tracking-wider text-ink flex items-start gap-3 border-t border-ink/15 pt-3"
-                                >
-                                    <span className="text-klein mt-[2px]">→</span>
-                                    <span>{it}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                ))}
-
-                {/* Other Tech */}
-                <div className="col-span-12 border-t border-ink p-5 md:p-8 bg-ink text-paper">
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                        <div>
-                            <div className="font-mono text-[10px] uppercase tracking-widest text-paper/60">
-                                /05 — APPENDIX
+                <div
+                    ref={ref}
+                    className="reveal-up grid sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6"
+                >
+                    {skillCategories.map((cat) => {
+                        const Icon = ICONS[cat.title] || Server;
+                        return (
+                            <div
+                                key={cat.title}
+                                className="group rounded-2xl border border-navy-border bg-navy-card p-6 md:p-7 hover:border-cyan/50 hover:-translate-y-1 transition-all duration-300"
+                                data-testid={`skill-category-${cat.title.toLowerCase()}`}
+                            >
+                                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan to-cyan/60 flex items-center justify-center mb-5 shadow-[0_8px_30px_rgba(0,191,255,0.25)] group-hover:shadow-[0_8px_40px_rgba(0,191,255,0.45)] transition-shadow">
+                                    <Icon
+                                        size={26}
+                                        className="text-navy"
+                                        strokeWidth={2.4}
+                                    />
+                                </div>
+                                <h3 className="font-display font-bold text-white text-lg mb-4">
+                                    {cat.title}
+                                </h3>
+                                <ul className="space-y-2.5">
+                                    {cat.items.map((it) => (
+                                        <li
+                                            key={it}
+                                            className="text-sm text-slate-300 flex items-start gap-2"
+                                        >
+                                            <span className="text-cyan mt-[6px] block w-1 h-1 rounded-full bg-cyan shrink-0" />
+                                            <span>{it}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
-                            <h4 className="font-display font-black uppercase tracking-tighter text-2xl md:text-3xl mt-2">
-                                Other Technologies
-                            </h4>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            {otherTech.map((t) => (
-                                <span
-                                    key={t}
-                                    className="font-mono text-[11px] uppercase tracking-widest border border-paper/40 px-3 py-2 hover:border-klein hover:text-klein transition-colors"
-                                >
-                                    {t}
-                                </span>
-                            ))}
-                        </div>
+                        );
+                    })}
+                </div>
+
+                {/* Other Technologies */}
+                <div className="mt-10 rounded-2xl border border-navy-border bg-navy-card p-7 md:p-8">
+                    <h4 className="font-display font-semibold text-white text-base md:text-lg mb-5">
+                        Other Technologies
+                    </h4>
+                    <div className="flex flex-wrap gap-2.5">
+                        {otherTech.map((t) => (
+                            <span
+                                key={t}
+                                className="px-4 py-1.5 rounded-full text-xs md:text-sm border border-cyan/40 text-cyan bg-cyan/5 hover:bg-cyan/15 transition-colors"
+                            >
+                                {t}
+                            </span>
+                        ))}
                     </div>
                 </div>
             </div>

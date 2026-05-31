@@ -1,27 +1,25 @@
-export const SectionHeader = ({ index, kicker, title, lead }) => {
+export const SectionHeader = ({ kicker, title, lead, align = "center" }) => {
     return (
-        <div className="grid grid-cols-12 border-b border-ink">
-            <div className="col-span-12 md:col-span-3 border-r border-ink p-5 md:p-8 flex flex-col justify-between gap-6">
-                <div className="font-mono text-[10px] uppercase tracking-widest text-ink/60">
-                    Section {index}
-                </div>
-                <div className="font-mono text-[10px] uppercase tracking-widest text-klein">
-                    /{kicker}
-                </div>
+        <div
+            className={`mb-16 ${
+                align === "center" ? "text-center mx-auto" : ""
+            }`}
+        >
+            <div
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan/40 bg-cyan/5 mb-5`}
+            >
+                <span className="text-cyan text-xs font-semibold tracking-widest uppercase">
+                    {kicker}
+                </span>
             </div>
-            <div className="col-span-12 md:col-span-9 p-5 md:p-10">
-                <h2
-                    className="font-display font-black tracking-tighter leading-[0.92] uppercase"
-                    style={{ fontSize: "clamp(2.2rem, 6vw, 5.5rem)" }}
-                >
-                    {title}
-                </h2>
-                {lead && (
-                    <p className="mt-5 font-mono text-sm md:text-base max-w-2xl text-ink/75">
-                        {lead}
-                    </p>
-                )}
-            </div>
+            <h2 className="font-display font-extrabold text-white tracking-tight text-4xl sm:text-5xl lg:text-6xl">
+                {title}
+            </h2>
+            {lead && (
+                <p className="max-w-2xl mx-auto mt-5 text-slate-400 text-base md:text-lg leading-relaxed">
+                    {lead}
+                </p>
+            )}
         </div>
     );
 };

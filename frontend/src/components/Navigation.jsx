@@ -1,129 +1,133 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { navLinks, profile } from "../data/portfolio";
 
 export const Navigation = () => {
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [time, setTime] = useState("");
+    const navigate = useNavigate();
+    const location = useLocation();
 
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 12);
+        const onScroll = () => setScrolled(window.scrollY > 24);
         window.addEventListener("scroll", onScroll);
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    useEffect(() => {
-        const tick = () => {
-            const d = new Date();
-            const opts = {
-                timeZone: "Asia/Qatar",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-            };
-            setTime(d.toLocaleTimeString("en-GB", opts) + " AST");
-        };
-        tick();
-        const id = setInterval(tick, 30000);
-        return () => clearInterval(id);
-    }, []);
+    const isActive = (link) => {
+        if (link.type === "route") return location.pathname === link.path;
+        return false;
+    };
 
-    const handleClick = (id) => (e) => {
+    const handleClick = (link) => (e) => {
         e.preventDefault();
         setOpen(false);
-        const el = document.getElementById(id);
+        if (link.type === "route") {
+            navigate(link.path);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        // section link
+        if (location.pathname !== "/") {
+            navigate(`/#${link.id}`);
+            // Defer scroll to next tick after route change
+            setTimeout(() => {
+                document
+                    .getElementById(link.id)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 60);
+            return;
+        }
+        const el = document.getElementById(link.id);
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const handleLogo = (e) => {
+        e.preventDefault();
+        setOpen(false);
+        if (location.pathname !== "/") {
+            navigate("/");
+            return;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-50 bg-paper border-b border-ink transition-shadow ${
-                scrolled ? "shadow-[0_1px_0_0_#111]" : ""
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+                scrolled
+                    ? "bg-navy/90 backdrop-blur-md border-b border-navy-border shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
+                    : "bg-transparent"
             }`}
             data-testid="main-navigation"
         >
-            <div className="grid grid-cols-12 border-b border-ink/10 text-[10px] font-mono uppercase tracking-widest">
-                <div className="col-span-6 px-4 md:px-8 py-2 border-r border-ink/10">
-                    <span className="text-ink/60">N° </span>
-                    <span className="text-ink">001 / PORTFOLIO</span>
-                </div>
-                <div className="col-span-3 px-4 py-2 border-r border-ink/10 hidden md:block text-ink/60">
-                    DOHA — QATAR
-                </div>
-                <div className="col-span-6 md:col-span-3 px-4 md:px-8 py-2 text-right text-ink/60">
-                    <span className="inline-block w-1.5 h-1.5 bg-klein mr-2 align-middle blink" />
-                    {time || "—"}
-                </div>
-            </div>
-            <nav className="grid grid-cols-12 items-center px-4 md:px-8">
+            <nav className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
                 <a
-                    href="#top"
-                    onClick={handleClick("top")}
-                    className="col-span-8 md:col-span-4 py-5 font-display font-black text-xl tracking-tighter ink"
+                    href="/"
+                    onClick={handleLogo}
+                    className="font-display font-bold text-xl text-cyan tracking-tight hover:text-cyan-glow transition-colors"
                     data-testid="nav-logo"
                 >
-                    {profile.nameShort.toUpperCase()}
-                    <span className="text-klein">.</span>
+                    {profile.nameShort}
                 </a>
-                <ul className="hidden md:flex col-span-6 justify-center gap-8 font-mono text-xs uppercase tracking-widest">
-                    {navLinks.map((l, i) => (
-                        <li key={l.id} className="relative">
-                            <a
-                                href={`#${l.id}`}
-                                onClick={handleClick(l.id)}
-                                className="ink hover:text-klein transition-colors"
-                                data-testid={`nav-link-${l.id}`}
-                            >
-                                <span className="text-ink/40 mr-1">
-                                    0{i + 1}
-                                </span>
-                                {l.label}
-                            </a>
-                        </li>
-                    ))}
+                <ul className="hidden md:flex gap-7 lg:gap-9 text-sm font-medium">
+                    {navLinks.map((l) => {
+                        const active = isActive(l);
+                        return (
+                            <li key={l.id}>
+                                <a
+                                    href={l.type === "route" ? l.path : `#${l.id}`}
+                                    onClick={handleClick(l)}
+                                    className={`relative group transition-colors ${
+                                        active
+                                            ? "text-cyan"
+                                            : "text-slate-300 hover:text-cyan"
+                                    }`}
+                                    data-testid={`nav-link-${l.id}`}
+                                >
+                                    {l.label}
+                                    <span
+                                        className={`absolute -bottom-1 left-0 h-px bg-cyan transition-all duration-300 ${
+                                            active
+                                                ? "w-full"
+                                                : "w-0 group-hover:w-full"
+                                        }`}
+                                    />
+                                </a>
+                            </li>
+                        );
+                    })}
                 </ul>
-                <div className="col-span-4 md:col-span-2 flex justify-end items-center">
-                    <a
-                        href="#contact"
-                        onClick={handleClick("contact")}
-                        className="hidden md:inline-block font-mono text-xs uppercase tracking-widest border border-ink px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
-                        data-testid="nav-cta"
-                    >
-                        Hire Me →
-                    </a>
-                    <button
-                        className="md:hidden p-2"
-                        onClick={() => setOpen((v) => !v)}
-                        aria-label="Toggle menu"
-                        data-testid="nav-toggle"
-                    >
-                        {open ? <X size={22} /> : <Menu size={22} />}
-                    </button>
-                </div>
+                <button
+                    className="md:hidden p-2 text-slate-200"
+                    onClick={() => setOpen((v) => !v)}
+                    aria-label="Toggle menu"
+                    data-testid="nav-toggle"
+                >
+                    {open ? <X size={22} /> : <Menu size={22} />}
+                </button>
             </nav>
             {open && (
-                <div className="md:hidden border-t border-ink bg-paper">
-                    {navLinks.map((l, i) => (
-                        <a
-                            key={l.id}
-                            href={`#${l.id}`}
-                            onClick={handleClick(l.id)}
-                            className="block px-4 py-4 font-mono uppercase text-sm tracking-widest border-b border-ink/15"
-                            data-testid={`mobile-nav-${l.id}`}
-                        >
-                            <span className="text-ink/40 mr-2">0{i + 1}</span>
-                            {l.label}
-                        </a>
-                    ))}
-                    <a
-                        href="#contact"
-                        onClick={handleClick("contact")}
-                        className="block px-4 py-4 font-mono uppercase text-sm tracking-widest bg-ink text-paper"
-                        data-testid="mobile-nav-cta"
-                    >
-                        Hire Me →
-                    </a>
+                <div className="md:hidden border-t border-navy-border bg-navy/95 backdrop-blur-md">
+                    {navLinks.map((l) => {
+                        const active = isActive(l);
+                        return (
+                            <a
+                                key={l.id}
+                                href={l.type === "route" ? l.path : `#${l.id}`}
+                                onClick={handleClick(l)}
+                                className={`block px-6 py-4 transition-colors border-b border-navy-border/50 ${
+                                    active
+                                        ? "text-cyan bg-cyan/5"
+                                        : "text-slate-300 hover:text-cyan hover:bg-navy-light"
+                                }`}
+                                data-testid={`mobile-nav-${l.id}`}
+                            >
+                                {l.label}
+                            </a>
+                        );
+                    })}
                 </div>
             )}
         </header>

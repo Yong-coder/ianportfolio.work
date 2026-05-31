@@ -1,12 +1,5 @@
 .App {
     min-height: 100vh;
-    background-color: #F4F4F0;
-    color: #111111;
-}
-
-/* Override shadcn defaults to match brutalist guideline */
-button[data-radix-collection-item],
-.shadcn-override input,
-.shadcn-override textarea {
-    border-radius: 0 !important;
+    background-color: #0A1429;
+    color: #E2E8F0;
 }

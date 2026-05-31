@@ -5,20 +5,27 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                display: ['Outfit', 'sans-serif'],
-                mono: ['JetBrains Mono', 'monospace'],
+                sans: ['Inter', 'system-ui', 'sans-serif'],
+                display: ['Poppins', 'system-ui', 'sans-serif'],
             },
             borderRadius: {
-                lg: '0',
-                md: '0',
-                sm: '0',
+                lg: 'var(--radius)',
+                md: 'calc(var(--radius) - 2px)',
+                sm: 'calc(var(--radius) - 4px)',
             },
             colors: {
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
-                paper: '#F4F4F0',
-                ink: '#111111',
-                klein: '#002FA7',
+                navy: {
+                    DEFAULT: '#0A1429',
+                    light: '#101D38',
+                    card: '#0F1A33',
+                    border: '#1E3358',
+                },
+                cyan: {
+                    DEFAULT: '#00BFFF',
+                    glow: '#22D3FF',
+                },
                 card: {
                     DEFAULT: 'hsl(var(--card))',
                     foreground: 'hsl(var(--card-foreground))',

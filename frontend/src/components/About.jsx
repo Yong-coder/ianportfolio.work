@@ -7,173 +7,65 @@ export const About = () => {
     return (
         <section
             id="about"
-            className="border-b border-ink bg-paper"
+            className="relative py-24 md:py-32 bg-navy"
             data-testid="about-section"
         >
-            <SectionHeader
-                index="01"
-                kicker="PROFILE"
-                title={
-                    <>
-                        About<span className="text-klein">.</span>
-                    </>
-                }
-                lead="A practitioner of quiet, reliable IT — operating the systems people forget to thank, until something breaks."
-            />
+            <div className="max-w-7xl mx-auto px-6 md:px-10">
+                <SectionHeader
+                    kicker="Profile Summary"
+                    title="About Me"
+                />
 
-            <div ref={ref} className="reveal-up grid grid-cols-12">
-                {/* LEFT — Summary */}
-                <div className="col-span-12 lg:col-span-7 border-r border-ink p-5 md:p-10">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-ink/60 mb-6">
-                        ¶ Manifest
-                    </div>
-                    <div className="space-y-6">
-                        {profile.summary.map((p, i) => (
-                            <p
-                                key={i}
-                                className="font-mono text-[15px] md:text-base leading-[1.75] text-ink"
-                            >
-                                <span className="text-klein font-bold mr-2">
-                                    {String(i + 1).padStart(2, "0")}.
-                                </span>
-                                {p}
-                            </p>
-                        ))}
-                    </div>
-
-                    {/* Stats */}
-                    <div className="grid grid-cols-3 mt-10 border border-ink">
-                        {profile.stats.map((s, i) => (
-                            <div
-                                key={s.label}
-                                className={`p-5 md:p-8 ${
-                                    i < 2 ? "border-r border-ink" : ""
-                                }`}
-                            >
-                                <div className="font-display font-black tracking-tighter leading-none text-4xl md:text-6xl text-klein">
-                                    {s.value}
-                                </div>
-                                <div className="mt-3 font-mono text-[10px] uppercase tracking-widest text-ink/70">
-                                    {s.label}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* RIGHT — Personal */}
-                <aside className="col-span-12 lg:col-span-5 p-5 md:p-10 bg-paper">
-                    <div className="border border-ink">
-                        <div className="flex items-center justify-between px-5 py-3 border-b border-ink bg-ink text-paper">
-                            <span className="font-mono text-[11px] uppercase tracking-widest">
-                                · Personal Details
-                            </span>
-                            <span className="font-mono text-[10px] uppercase tracking-widest text-paper/60">
-                                READ.ONLY
-                            </span>
+                <div ref={ref} className="reveal-up grid lg:grid-cols-2 gap-10 items-start">
+                    {/* LEFT — Summary + stats */}
+                    <div>
+                        <div className="space-y-5 text-slate-300 leading-relaxed text-[15px] md:text-base">
+                            {profile.summary.map((p, i) => (
+                                <p key={i}>{p}</p>
+                            ))}
                         </div>
-                        <ul>
-                            {profile.personal.map((p, i) => (
+
+                        <div className="grid grid-cols-3 gap-4 md:gap-6 mt-10">
+                            {profile.stats.map((s) => (
+                                <div
+                                    key={s.label}
+                                    className="text-center p-5 rounded-xl bg-navy-card border border-navy-border hover:border-cyan/40 transition-colors"
+                                >
+                                    <div className="font-display font-extrabold text-cyan text-3xl md:text-4xl tracking-tight">
+                                        {s.value}
+                                    </div>
+                                    <div className="mt-2 text-[11px] md:text-xs uppercase tracking-widest text-slate-400">
+                                        {s.label}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* RIGHT — Personal Details card */}
+                    <aside className="rounded-2xl border border-navy-border bg-navy-card p-7 md:p-8">
+                        <h3 className="font-display font-bold text-white text-xl mb-2">
+                            Personal Details
+                        </h3>
+                        <div className="h-px bg-gradient-to-r from-cyan/60 via-cyan/20 to-transparent mb-6" />
+                        <ul className="space-y-4">
+                            {profile.personal.map((p) => (
                                 <li
                                     key={p.label}
-                                    className={`grid grid-cols-12 px-5 py-3 font-mono text-xs uppercase tracking-widest ${
-                                        i < profile.personal.length - 1
-                                            ? "border-b border-ink/20"
-                                            : ""
-                                    }`}
+                                    className="flex items-center justify-between gap-4 text-sm border-b border-navy-border/60 pb-4 last:border-0 last:pb-0"
                                     data-testid={`personal-${p.label.toLowerCase().replace(/\s+/g, "-")}`}
                                 >
-                                    <span className="col-span-5 text-ink/60">
-                                        {p.label}
+                                    <span className="text-slate-400">
+                                        {p.label}:
                                     </span>
-                                    <span className="col-span-7 text-right text-ink truncate">
+                                    <span className="text-white font-medium text-right truncate">
                                         {p.value}
                                     </span>
                                 </li>
                             ))}
                         </ul>
-                    </div>
-
-                    {/* Decorative diagram */}
-                    <div className="mt-6 border border-ink p-5">
-                        <div className="font-mono text-[10px] uppercase tracking-widest text-ink/60 mb-4">
-                            FIG. 01 — OPERATIONS LOOP
-                        </div>
-                        <svg
-                            viewBox="0 0 320 140"
-                            className="w-full h-auto"
-                            stroke="#111"
-                            fill="none"
-                        >
-                            <rect
-                                x="6"
-                                y="40"
-                                width="70"
-                                height="60"
-                                strokeWidth="1"
-                            />
-                            <rect
-                                x="125"
-                                y="20"
-                                width="70"
-                                height="100"
-                                strokeWidth="1"
-                            />
-                            <rect
-                                x="244"
-                                y="40"
-                                width="70"
-                                height="60"
-                                stroke="#002FA7"
-                                strokeWidth="2"
-                            />
-                            <line
-                                x1="76"
-                                y1="70"
-                                x2="125"
-                                y2="70"
-                                strokeWidth="1"
-                            />
-                            <line
-                                x1="195"
-                                y1="70"
-                                x2="244"
-                                y2="70"
-                                strokeWidth="1"
-                            />
-                            <text
-                                x="41"
-                                y="74"
-                                textAnchor="middle"
-                                fill="#111"
-                                fontSize="9"
-                                fontFamily="JetBrains Mono"
-                            >
-                                INPUT
-                            </text>
-                            <text
-                                x="160"
-                                y="74"
-                                textAnchor="middle"
-                                fill="#111"
-                                fontSize="9"
-                                fontFamily="JetBrains Mono"
-                            >
-                                TRIAGE
-                            </text>
-                            <text
-                                x="279"
-                                y="74"
-                                textAnchor="middle"
-                                fill="#002FA7"
-                                fontSize="9"
-                                fontFamily="JetBrains Mono"
-                            >
-                                RESOLVE
-                            </text>
-                        </svg>
-                    </div>
-                </aside>
+                    </aside>
+                </div>
             </div>
         </section>
     );

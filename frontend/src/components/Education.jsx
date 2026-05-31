@@ -1,108 +1,55 @@
+import { GraduationCap } from "lucide-react";
 import { education } from "../data/portfolio";
 import SectionHeader from "./SectionHeader";
 import { useReveal } from "../hooks/useReveal";
-import { GraduationCap } from "lucide-react";
 
 export const Education = () => {
     const ref = useReveal();
     return (
         <section
             id="education"
-            className="border-b border-ink"
+            className="relative py-24 md:py-32 bg-navy-light"
             data-testid="education-section"
         >
-            <SectionHeader
-                index="04"
-                kicker="ACADEMY"
-                title={
-                    <>
-                        Education<span className="text-klein">.</span>
-                    </>
-                }
-                lead="Foundational training in Information Technology — the start of the loop."
-            />
-            <div ref={ref} className="reveal-up grid grid-cols-12">
-                {education.map((ed) => (
-                    <article
-                        key={ed.degree}
-                        className="col-span-12 lg:col-span-8 border-r border-ink p-5 md:p-10"
-                        data-testid="education-item"
-                    >
-                        <div className="flex items-start gap-5">
-                            <div className="border border-ink p-4 shrink-0 bg-paper">
-                                <GraduationCap
-                                    size={28}
-                                    className="text-klein"
-                                />
-                            </div>
-                            <div className="flex-1">
-                                <div className="font-mono text-[10px] uppercase tracking-widest text-ink/60 mb-2">
+            <div className="max-w-4xl mx-auto px-6 md:px-10">
+                <SectionHeader
+                    kicker="Academic Background"
+                    title="Education"
+                />
+
+                <div ref={ref} className="reveal-up space-y-5">
+                    {education.map((ed) => (
+                        <article
+                            key={ed.degree}
+                            className="rounded-2xl border border-navy-border bg-navy-card p-7 md:p-9 hover:border-cyan/50 transition-colors"
+                            data-testid="education-item"
+                        >
+                            <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-7">
+                                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan to-cyan/60 flex items-center justify-center shadow-[0_8px_30px_rgba(0,191,255,0.3)] shrink-0">
+                                    <GraduationCap
+                                        size={28}
+                                        className="text-navy"
+                                        strokeWidth={2.4}
+                                    />
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="font-display font-bold text-white text-xl md:text-2xl tracking-tight">
+                                        {ed.degree}
+                                    </h3>
+                                    <div className="text-cyan font-medium mt-1">
+                                        {ed.school}
+                                    </div>
+                                    <div className="text-slate-400 text-sm mt-1">
+                                        {ed.location}
+                                    </div>
+                                </div>
+                                <span className="px-4 py-2 rounded-full text-xs md:text-sm font-medium border border-cyan/40 text-cyan bg-cyan/5 self-start md:self-center whitespace-nowrap">
                                     {ed.period}
-                                </div>
-                                <h3 className="font-display font-black uppercase tracking-tighter text-3xl md:text-4xl leading-tight">
-                                    {ed.degree}
-                                </h3>
-                                <div className="mt-3 font-mono text-xs md:text-sm uppercase tracking-widest text-ink/80">
-                                    {ed.school} — {ed.location}
-                                </div>
-                                <div className="mt-6 grid grid-cols-3 border border-ink/20">
-                                    <div className="p-3 md:p-4 border-r border-ink/20">
-                                        <div className="font-mono text-[10px] uppercase tracking-widest text-ink/50">
-                                            FIELD
-                                        </div>
-                                        <div className="font-display font-bold mt-1">
-                                            IT
-                                        </div>
-                                    </div>
-                                    <div className="p-3 md:p-4 border-r border-ink/20">
-                                        <div className="font-mono text-[10px] uppercase tracking-widest text-ink/50">
-                                            DURATION
-                                        </div>
-                                        <div className="font-display font-bold mt-1">
-                                            ~3 YR
-                                        </div>
-                                    </div>
-                                    <div className="p-3 md:p-4">
-                                        <div className="font-mono text-[10px] uppercase tracking-widest text-ink/50">
-                                            STATUS
-                                        </div>
-                                        <div className="font-display font-bold mt-1 text-klein">
-                                            COMPLETED
-                                        </div>
-                                    </div>
-                                </div>
+                                </span>
                             </div>
-                        </div>
-                    </article>
-                ))}
-                <aside className="col-span-12 lg:col-span-4 p-5 md:p-10 bg-paper">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-ink/60 mb-4">
-                        /CERTIFICATION TRACK
-                    </div>
-                    <ul className="space-y-3">
-                        {[
-                            { code: "AZ-900", label: "Azure Fundamentals" },
-                            { code: "AZ-104", label: "Azure Administrator" },
-                            { code: "MS-365", label: "Modern Workplace" },
-                        ].map((c) => (
-                            <li
-                                key={c.code}
-                                className="grid grid-cols-12 border border-ink/30 hover:border-klein transition-colors"
-                            >
-                                <span className="col-span-4 px-4 py-3 border-r border-ink/30 font-display font-black text-sm bg-ink text-paper">
-                                    {c.code}
-                                </span>
-                                <span className="col-span-8 px-4 py-3 font-mono text-xs uppercase tracking-widest">
-                                    {c.label}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                    <div className="mt-8 border-t border-ink pt-6 font-mono text-[11px] uppercase tracking-widest text-ink/60">
-                        “Continuously learning. Currently exploring identity
-                        management & zero-trust networking.”
-                    </div>
-                </aside>
+                        </article>
+                    ))}
+                </div>
             </div>
         </section>
     );

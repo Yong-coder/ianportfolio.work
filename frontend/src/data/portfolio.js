@@ -153,9 +153,10 @@ export const education = [
 ];
 
 export const navLinks = [
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "experience", label: "Experience" },
-    { id: "education", label: "Education" },
-    { id: "contact", label: "Contact" },
+    { id: "about", label: "About", type: "section" },
+    { id: "skills", label: "Skills", type: "section" },
+    { id: "experience", label: "Experience", type: "section" },
+    { id: "education", label: "Education", type: "section" },
+    { id: "certifications", label: "Certifications", type: "route", path: "/certifications" },
+    { id: "contact", label: "Contact", type: "section" },
 ];
