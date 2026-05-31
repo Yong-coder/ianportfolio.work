@@ -58,12 +58,14 @@ export const Contact = () => {
                 EMAILJS_SERVICE_ID,
                 EMAILJS_TEMPLATE_ID,
                 {
+                    email: profile.email,
+                    to_email: profile.email,
                     from_name: form.name,
                     from_email: form.email,
                     reply_to: form.email,
+                    name: form.name,
                     subject: form.subject,
                     message: form.message,
-                    to_email: profile.email,
                 },
                 { publicKey: EMAILJS_PUBLIC_KEY }
             );
