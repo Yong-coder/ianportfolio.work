@@ -7,7 +7,8 @@ import SectionHeader from "./SectionHeader";
 import { useReveal } from "../hooks/useReveal";
 
 const EMAILJS_SERVICE_ID = process.env.REACT_APP_EMAILJS_SERVICE_ID;
-const EMAILJS_TEMPLATE_ID = process.env.REACT_APP_EMAILJS_TEMPLATE_ID;
+const EMAILJS_TEMPLATE_AUTOREPLY = process.env.REACT_APP_EMAILJS_TEMPLATE_AUTOREPLY;
+const EMAILJS_TEMPLATE_OWNER = process.env.REACT_APP_EMAILJS_TEMPLATE_OWNER;
 const EMAILJS_PUBLIC_KEY = process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
 
 const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -48,29 +49,60 @@ export const Contact = () => {
             toast.error("Please fix the highlighted fields.");
             return;
         }
-        if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+        if (
+            !EMAILJS_SERVICE_ID ||
+            !EMAILJS_TEMPLATE_AUTOREPLY ||
+            !EMAILJS_TEMPLATE_OWNER ||
+            !EMAILJS_PUBLIC_KEY
+        ) {
             toast.error("Email service is not configured.");
             return;
         }
         setSending(true);
         try {
-            await emailjs.send(
+            // Shared params used by both templates
+            const sharedParams = {
+                name: form.name,
+                from_name: form.name,
+                from_email: form.email,
+                subject: form.subject,
+                message: form.message,
+            };
+
+            // 1) Owner notification → goes to Ian (recipient = profile.email)
+            const ownerSend = emailjs.send(
                 EMAILJS_SERVICE_ID,
-                EMAILJS_TEMPLATE_ID,
+                EMAILJS_TEMPLATE_OWNER,
                 {
+                    ...sharedParams,
                     email: profile.email,
                     to_email: profile.email,
-                    from_name: form.name,
-                    from_email: form.email,
                     reply_to: form.email,
-                    name: form.name,
-                    subject: form.subject,
-                    message: form.message,
                 },
                 { publicKey: EMAILJS_PUBLIC_KEY }
             );
+
+            // 2) Auto-reply → goes to the visitor (recipient = form.email)
+            const autoReplySend = emailjs.send(
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_AUTOREPLY,
+                {
+                    ...sharedParams,
+                    email: form.email,
+                    to_email: form.email,
+                    reply_to: profile.email,
+                },
+                { publicKey: EMAILJS_PUBLIC_KEY }
+            );
+
+            // Owner notification is critical; auto-reply is best-effort
+            await ownerSend;
+            autoReplySend.catch((err) => {
+                console.warn("Auto-reply failed (non-blocking):", err);
+            });
+
             toast.success(
-                "Message sent — Ian will get back to you soon."
+                "Message sent — check your inbox for a confirmation."
             );
             setForm({ name: "", email: "", subject: "", message: "" });
             setErrors({});
