@@ -1,29 +1,84 @@
 import { useState } from "react";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
+import emailjs from "@emailjs/browser";
 import { profile } from "../data/portfolio";
 import SectionHeader from "./SectionHeader";
 import { useReveal } from "../hooks/useReveal";
 
+const EMAILJS_SERVICE_ID = process.env.REACT_APP_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = process.env.REACT_APP_EMAILJS_TEMPLATE_ID;
+const EMAILJS_PUBLIC_KEY = process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
+
+const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
 export const Contact = () => {
     const ref = useReveal();
-    const [form, setForm] = useState({ name: "", email: "", message: "" });
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+    });
+    const [errors, setErrors] = useState({});
     const [sending, setSending] = useState(false);
 
-    const handleChange = (e) =>
-        setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setForm((f) => ({ ...f, [name]: value }));
+        if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
+    };
+
+    const validate = () => {
+        const e = {};
+        if (!form.name.trim()) e.name = "Please enter your name";
+        if (!form.email.trim()) e.email = "Email is required";
+        else if (!isValidEmail(form.email)) e.email = "Enter a valid email";
+        if (!form.subject.trim()) e.subject = "Add a subject";
+        if (!form.message.trim()) e.message = "Write a short message";
+        else if (form.message.trim().length < 10)
+            e.message = "Message should be at least 10 characters";
+        setErrors(e);
+        return Object.keys(e).length === 0;
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!form.name || !form.email || !form.message) {
-            toast.error("Please fill in name, email and message.");
+        if (!validate()) {
+            toast.error("Please fix the highlighted fields.");
+            return;
+        }
+        if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+            toast.error("Email service is not configured.");
             return;
         }
         setSending(true);
-        await new Promise((r) => setTimeout(r, 700));
-        toast.success("Message sent — Ian will get back to you soon.");
-        setForm({ name: "", email: "", message: "" });
-        setSending(false);
+        try {
+            await emailjs.send(
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_ID,
+                {
+                    from_name: form.name,
+                    from_email: form.email,
+                    reply_to: form.email,
+                    subject: form.subject,
+                    message: form.message,
+                    to_email: profile.email,
+                },
+                { publicKey: EMAILJS_PUBLIC_KEY }
+            );
+            toast.success(
+                "Message sent — Ian will get back to you soon."
+            );
+            setForm({ name: "", email: "", subject: "", message: "" });
+            setErrors({});
+        } catch (err) {
+            const detail =
+                err?.text || err?.message || "Please try again later.";
+            toast.error(`Failed to send: ${detail}`);
+        } finally {
+            setSending(false);
+        }
     };
 
     const items = [
@@ -49,6 +104,13 @@ export const Contact = () => {
             test: "contact-location",
         },
     ];
+
+    const inputClass = (key) =>
+        `w-full px-4 py-3 rounded-xl bg-navy/60 border text-white placeholder:text-slate-500 text-sm transition-colors ${
+            errors[key]
+                ? "border-red-400/70"
+                : "border-navy-border"
+        }`;
 
     return (
         <section
@@ -106,6 +168,7 @@ export const Contact = () => {
                     {/* Right: Form */}
                     <form
                         onSubmit={handleSubmit}
+                        noValidate
                         className="lg:col-span-3 rounded-2xl border border-navy-border bg-navy-card p-7 md:p-9"
                         data-testid="contact-form"
                     >
@@ -128,10 +191,15 @@ export const Contact = () => {
                                     type="text"
                                     value={form.name}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl bg-navy/60 border border-navy-border text-white placeholder:text-slate-500 transition-colors"
+                                    className={inputClass("name")}
                                     placeholder="Jane Doe"
                                     data-testid="contact-input-name"
                                 />
+                                {errors.name && (
+                                    <p className="mt-1.5 text-xs text-red-400">
+                                        {errors.name}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label
@@ -146,12 +214,42 @@ export const Contact = () => {
                                     type="email"
                                     value={form.email}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl bg-navy/60 border border-navy-border text-white placeholder:text-slate-500 transition-colors"
+                                    className={inputClass("email")}
                                     placeholder="jane@company.com"
                                     data-testid="contact-input-email"
                                 />
+                                {errors.email && (
+                                    <p className="mt-1.5 text-xs text-red-400">
+                                        {errors.email}
+                                    </p>
+                                )}
                             </div>
                         </div>
+
+                        <div className="mb-5">
+                            <label
+                                htmlFor="subject"
+                                className="block text-xs uppercase tracking-widest text-slate-400 mb-2"
+                            >
+                                Subject
+                            </label>
+                            <input
+                                id="subject"
+                                name="subject"
+                                type="text"
+                                value={form.subject}
+                                onChange={handleChange}
+                                className={inputClass("subject")}
+                                placeholder="IT support inquiry"
+                                data-testid="contact-input-subject"
+                            />
+                            {errors.subject && (
+                                <p className="mt-1.5 text-xs text-red-400">
+                                    {errors.subject}
+                                </p>
+                            )}
+                        </div>
+
                         <div className="mb-6">
                             <label
                                 htmlFor="message"
@@ -165,15 +263,21 @@ export const Contact = () => {
                                 rows={6}
                                 value={form.message}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl bg-navy/60 border border-navy-border text-white placeholder:text-slate-500 transition-colors resize-none"
+                                className={`${inputClass("message")} resize-none`}
                                 placeholder="Tell me about your project or how I can help..."
                                 data-testid="contact-input-message"
                             />
+                            {errors.message && (
+                                <p className="mt-1.5 text-xs text-red-400">
+                                    {errors.message}
+                                </p>
+                            )}
                         </div>
+
                         <button
                             type="submit"
                             disabled={sending}
-                            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-cyan text-navy font-semibold text-sm hover:bg-cyan-glow transition-all hover:shadow-[0_0_32px_rgba(0,191,255,0.55)] hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+                            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-cyan text-navy font-semibold text-sm hover:bg-cyan-glow transition-all hover:shadow-[0_0_32px_rgba(0,191,255,0.55)] hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
                             data-testid="contact-submit-button"
                         >
                             {sending ? "Sending..." : "Send Message"}
