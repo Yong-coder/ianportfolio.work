@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import Navigation from "./components/Navigation";
 import Hero from "./components/Hero";
 import About from "./components/About";
+import FeaturedCerts from "./components/FeaturedCerts";
 import Skills from "./components/Skills";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
@@ -15,6 +16,7 @@ const Home = () => (
     <main className="bg-navy text-slate-100 min-h-screen" data-testid="home-page">
         <Hero />
         <About />
+        <FeaturedCerts />
         <Skills />
         <Experience />
         <Education />
