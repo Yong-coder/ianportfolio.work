@@ -77,6 +77,10 @@ export const Contact = () => {
                     ...sharedParams,
                     email: profile.email,
                     to_email: profile.email,
+                    user_email: profile.email,
+                    recipient: profile.email,
+                    owner_email: profile.email,
+                    to: profile.email,
                     reply_to: form.email,
                 },
                 { publicKey: EMAILJS_PUBLIC_KEY }
@@ -90,6 +94,9 @@ export const Contact = () => {
                     ...sharedParams,
                     email: form.email,
                     to_email: form.email,
+                    user_email: form.email,
+                    recipient: form.email,
+                    to: form.email,
                     reply_to: profile.email,
                 },
                 { publicKey: EMAILJS_PUBLIC_KEY }
